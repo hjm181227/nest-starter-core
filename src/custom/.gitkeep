@@ -1,0 +1,13 @@
+# Custom Module Directory
+# 이 디렉토리에 프로젝트별 확장 코드를 작성합니다.
+#
+# 구조 예시:
+# custom/
+# ├── feature-name/
+# │   ├── domain/
+# │   ├── service/
+# │   ├── controller/
+# │   ├── dto/
+# │   └── feature-name.module.ts
+# └── another-feature/
+#     └── ...

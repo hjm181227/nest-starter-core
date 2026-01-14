@@ -1,0 +1,92 @@
+// Prisma Schema for nest-starter-core
+// 모듈별로 주석으로 구분하여 관리
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// Auth Module - 사용자 및 인증
+// ============================================
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  name         String
+  role         String    @default("USER")
+  status       String    @default("ACTIVE")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  lastLoginAt  DateTime? @map("last_login_at")
+  metadata     Json?
+
+  // Relations
+  sessions Session[]
+  payments Payment[]
+
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  token        String   @unique
+  userAgent    String?  @map("user_agent")
+  ipAddress    String?  @map("ip_address")
+  expiresAt    DateTime @map("expires_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  lastAccessAt DateTime @default(now()) @map("last_access_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ============================================
+// Payment Module - 결제
+// ============================================
+
+model Payment {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  orderId          String    @unique @map("order_id")
+  amount           Int
+  currency         String    @default("KRW")
+  status           String    @default("PENDING")
+  method           String?
+  gatewayPaymentId String?   @map("gateway_payment_id")
+  gatewayResponse  Json?     @map("gateway_response")
+  description      String?
+  metadata         Json?
+  paidAt           DateTime? @map("paid_at")
+  cancelledAt      DateTime? @map("cancelled_at")
+  refundedAmount   Int       @default(0) @map("refunded_amount")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+// ============================================
+// Admin Module - 관리 (별도 테이블 없음, User role로 관리)
+// ============================================
+
+// ============================================
+// Custom Module - 프로젝트별 확장 영역
+// 아래에 프로젝트별 모델 추가
+// ============================================
